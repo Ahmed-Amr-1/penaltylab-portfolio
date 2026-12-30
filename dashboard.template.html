@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penalty Lab • Group 14</title>
+<style>
+:root{color-scheme:dark;--bg:#08101b;--panel:#111e2e;--line:#2a3b4d;--ink:#f3f7fc;--dim:#a9bed0;--lime:#c1fa68;--cyan:#60d5ea;--red:#ff9c86}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 25% 0%,#112435,transparent 53%),var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;min-height:100vh}
+button,select{font:inherit;color:inherit;cursor:pointer}button{background:none;border:none;padding:0}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+button:disabled{opacity:.6;cursor:wait}button:hover:not(:disabled){filter:brightness(1.12)}
+a{color:var(--cyan)}.wrap{max-width:1290px;margin:auto;padding:0 36px}
+header{border-bottom:1px solid var(--line);background:#081321dc}
+header .wrap,nav,.brand,.row,.segments,.control{display:flex;align-items:center;gap:14px}header .wrap,.row{justify-content:space-between}
+header .wrap{min-height:76px}.brand{color:white;font-size:23px;letter-spacing:-.8px;font-weight:750;gap:10px}.brand b{color:var(--lime)}
+nav{gap:30px}nav button{padding:25px 0 23px;color:var(--dim);border-bottom:3px solid transparent;font-weight:600}
+nav [aria-selected=true]{color:var(--lime);border-color:currentColor}
+.eyebrow,.tag,.mini{color:var(--dim);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700}.eyebrow{color:var(--lime)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,3.2vw,47px);line-height:1.13;letter-spacing:-1.65px;margin:6px 0 9px}
+h2{font-size:23px;line-height:1.25;letter-spacing:-.55px;margin-bottom:12px}
+h3{font-size:17px;margin:14px 0 8px}
+p,.note,small{color:var(--dim)}.note,small{font-size:14px;line-height:1.55}
+.intro{margin:30px 0 22px}.intro p{font-size:17px}
+.grid{display:grid;grid-template-columns:minmax(0,1.82fr) minmax(320px,1fr);gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:19px;min-width:0;overflow:hidden}
+.pad{padding:25px}.stage{display:flex;flex-direction:column}
+.score{padding:14px 22px;background:#0c1726;font-size:14px;color:var(--dim)}
+.score strong{font-size:17px;color:white}.reset{color:var(--dim);text-decoration:underline;text-underline-offset:3px}
+.pitch{position:relative;isolation:isolate;background:#0a192b;margin:auto 0}
+canvas{display:block;width:100%;height:auto}
+.zones{position:absolute;left:12%;top:22%;height:46.94%;width:76%;display:grid;grid-template-columns:repeat(3,1fr);transition:opacity .15s}
+.zones button{position:relative;display:flex;justify-content:center;align-items:flex-start;padding-top:4%;background:#0b1b2a22;border-right:1px dashed #d7ffff88;font-size:clamp(12px,1.2vw,17px);font-weight:700;letter-spacing:1.1px;text-transform:uppercase}
+.zones button:last-child{border:0}.zones span{display:block;background:#07151ede;padding:5px 11px;border-radius:6px}
+.zones button[aria-pressed=true]{background:#b4ff5a21;box-shadow:inset 0 0 0 3px var(--lime)}.zones [aria-pressed=true] span{color:#142519;background:var(--lime)}
+.zones button:hover{background:#85e2cf22}
+.flying .zones{opacity:0;pointer-events:none}.outcome{position:absolute;top:3%;left:50%;transform:translateX(-50%);border-radius:8px;color:var(--lime);font-weight:750;font-size:clamp(12px,1.5vw,20px);white-space:nowrap;padding:3px 14px;background:#001322e8}
+.outcome:empty{display:none}
+.actions{padding:20px 22px;background:#0e1a29;border-top:1px solid var(--line)}
+.actions .note{margin-top:12px}.primary,select,.outline{border-radius:10px;padding:12px 19px;font-weight:650}
+.primary{background:var(--lime);color:#101e12;min-width:160px}.outline,select{border:1px solid #40556a;background:#15273a}
+select{padding-right:12px;max-width:100%}.control{gap:10px;color:#d9e7f2}.rate{font-weight:750;letter-spacing:-3px;line-height:1.1;font-size:clamp(50px,5vw,76px);color:var(--lime);margin:10px 0 5px}
+.counts{color:#d4e5f4;margin:8px 0}.ci{padding:13px 0 15px}.track{position:relative;background:#263c50;border-radius:6px;height:8px;margin:17px 0 9px}
+.interval,.point{position:absolute;background:var(--cyan);height:100%;border-radius:6px}.point{width:4px;height:20px;background:white;top:-6px}
+.percent{font-size:14px;color:var(--dim);display:flex;justify-content:space-between}
+.breakdown{display:flex;border-radius:5px;overflow:hidden;height:10px;margin:12px 0 17px}.goal{background:var(--lime)}.saved{background:var(--cyan)}.missed{background:var(--red)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:9px}
+.splitline{padding:8px 0;border-bottom:1px solid var(--line)}
+details{margin-top:16px;color:var(--dim);font-size:14px}summary{cursor:pointer;color:var(--ink);font-weight:600}details p{margin-top:7px}
+.bottom{margin-top:20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:right;padding:12px 10px;border-bottom:1px solid var(--line)}th{color:var(--dim);font-size:14px}th:first-child,td:first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:0}
+strong,.accent{color:var(--lime)}.cool{color:var(--cyan)}.warn{color:var(--red)}
+.scroll{overflow-x:auto}.equation{font-size:22px;color:var(--cyan);margin:14px 0;line-height:1.4;letter-spacing:-.2px}
+.heat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:18px 0 12px}
+.heat div{padding:10px 2px;font-weight:700;text-align:center;border-radius:7px;color:#f5ffff;font-size:19px}.heat small{color:#e0edf5;display:block;font-weight:500}
+.result{font-size:35px;letter-spacing:-1px;font-weight:700;color:var(--lime);margin:6px 0}
+.segments{gap:6px;flex-wrap:wrap}.segments button{padding:8px 17px;border-radius:7px;border:1px solid var(--line);color:var(--dim)}
+.segments button[aria-pressed=true]{background:#c1fa6821;color:var(--lime);border-color:#b2ef626e}
+.toolbar{margin-bottom:20px;flex-wrap:wrap}.bars{margin:20px 0}.bar{display:grid;grid-template-columns:64px 1fr 70px;align-items:center;gap:10px;margin:12px 0}
+.bar em{font-style:normal;text-align:right}.bar>div{background:#0b1624;border-radius:4px}.bar i{display:block;height:11px;border-radius:3px;margin:4px 0;min-width:1px}
+footer{padding:20px 0 30px;color:var(--dim);font-size:13px;margin-top:26px;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+@media(max-width:920px){.wrap{padding:0 20px}.grid,.two{grid-template-columns:1fr}.pad{padding:20px}.tag{display:none}.stage .pitch{margin:0}.intro{margin:24px 0 18px}.grid,.two{gap:15px}}
+@media(max-width:630px){header .wrap{flex-direction:column;gap:0;padding-top:12px}.wrap{padding:0 13px}nav{width:100%;justify-content:space-around;gap:12px}nav button{font-size:14px;padding:13px 0}.actions,.pad,.score{padding:15px}.score{gap:7px;font-size:12px}.score strong{font-size:14px}.zones span{padding:3px 5px;font-size:10px}.intro p{font-size:15px}.control{justify-content:space-between;width:100%}.control select{padding:10px}.actions .row,.toolbar{flex-direction:column;align-items:stretch}.primary{width:100%}.segments{display:grid;grid-template-columns:repeat(4,1fr)}.segments button{padding:8px 3px;font-size:14px}.note,small{font-size:13px}th,td{font-size:13px;padding:11px 6px}.bar{font-size:14px}.outcome{top:1%}.heat div{font-size:16px}}
+</style></head>
+<body><header><div class="wrap"><div class="brand">
+<svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#c1fa68" stroke-width="2.6"><path d="M3 23V6H31V24M8 29L25 12M14 12H25V23"/><circle cx="8" cy="29" r="3" fill="#c1fa68"/></svg>
+<span>Penalty<b>Lab</b></span></div>
+<nav aria-label="Study sections" role="tablist"><button role="tab" aria-controls="lab" aria-selected="true">Kick lab</button><button role="tab" aria-controls="study" aria-selected="false">Match data</button><button role="tab" aria-controls="sim" aria-selected="false">Simulation</button></nav>
+<span class="tag">Math 105 &nbsp; / &nbsp; Group 14</span></div></header>
+<main class="wrap">
+<section id="lab" role="tabpanel">
+<div class="intro"><div class="eyebrow">Men’s World Cup shootouts &nbsp; / &nbsp; 1982–2022</div><h1>Where would you shoot?</h1><p>Choose a third of the goal from the kicker’s view. See the historical odds, then take a kick.</p></div>
+<div class="grid"><div class="card stage">
+<div class="row score"><span>Live demo</span><strong id="score">0 goals in 0 kicks</strong><button id="reset" class="reset">Reset score</button></div>
+<div class="pitch" id="field"><canvas width="1440" height="777" aria-label="Penalty kick animation"></canvas>
+<div class="zones" id="zones" aria-label="Direction"><button data-d="L" aria-pressed="true"><span>Left</span></button><button data-d="C" aria-pressed="false"><span>Center</span></button><button data-d="R" aria-pressed="false"><span>Right</span></button></div>
+<div class="outcome" id="outcome" role="status"></div></div>
+<div class="actions"><div class="row">
+<label class="control">Goalkeeper <select id="keeper"><option value="A">Historical mix</option><option value="L">Moves left</option><option value="C">Stays central</option><option value="R">Moves right</option></select></label>
+<button class="primary" id="shoot">Take the kick &nbsp; ↗</button></div>
+<div class="note" id="kicknote">Historical mix samples the keeper’s movement for your selected direction.</div></div>
+</div>
+<aside class="card pad" aria-live="polite"><div class="eyebrow" id="mode"></div><div class="rate" id="rate"></div>
+<div class="counts" id="count"></div>
+<div class="ci"><div class="track"><div id="interval" class="interval"></div><div class="point" id="pin"></div></div>
+<div class="percent"><span>0%</span><span id="ci"></span><span>100%</span></div></div>
+<h3>Historical outcomes</h3><div id="split"></div>
+<details><summary>What do these odds mean?</summary><p>The scoring rate is goals divided by kicks in your selection. The bar marks a 95% Wilson interval under independent trials. A fixed keeper direction describes a smaller historical group. You cannot know the keeper’s move in advance.</p></details>
+</aside></div>
+<div class="bottom card pad"><h2>Does it matter which way you shoot?</h2><p id="takeaway"></p><button class="outline bottom" data-open="study">Explore the evidence &nbsp; →</button></div>
+</section>
+<section id="study" role="tabpanel" hidden>
+<div class="intro"><div class="eyebrow">Research question</div><h1>Is direction related to scoring?</h1><p id="sample"></p></div>
+<div class="grid">
+<article class="card pad"><h2>Scoring by direction</h2><div class="scroll"><table><thead><tr><th>Shot</th><th>Goals</th><th>No goal</th><th>Rate</th><th>95% Wilson CI</th></tr></thead><tbody id="groupTable"></tbody></table></div>
+<h3>What would independence look like?</h3><p id="expected"></p>
+<div id="test" class="equation"></div><p id="conclusion"></p>
+<details><summary>Check the calculations</summary><p id="robust"></p><p>The Pearson test assumes independent observations. The sensitivity check shuffles outcomes within each shootout, assuming they are exchangeable there. Shared pressure, repeated keepers and kick order may still matter.</p></details></article>
+<article class="card pad"><h2>Goal map</h2><p class="note">The kicker’s view, from high to low. Each cell shows the scoring rate and goals per attempt.</p>
+<div class="heat" id="map"></div><p class="note">Brighter cells have higher rates. Small samples can produce extreme values. The main test groups the nine zones into three columns.</p></article></div>
+<div class="two bottom">
+<article class="card pad"><h2>Where the keeper moved</h2><p class="note">Rows show the shot. Columns show the keeper’s direction, using the same viewpoint.</p>
+<table><thead><tr><th>Shot</th><th>Left</th><th>Center</th><th>Right</th></tr></thead><tbody id="matrix"></tbody></table><p id="matched" class="bottom"></p></article>
+<article class="card pad"><h2>Bayes’ theorem</h2><p>Given a failed kick, how often did the keeper and ball go the same way?</p>
+<div class="result" id="posterior"></div><p id="formula"></p><p class="bottom note">A non-goal includes saves and off-target kicks. A direction match alone does not mean the keeper made a save.</p></article>
+</div>
+<article class="card pad bottom"><h2>Could direction predict a new kick?</h2>
+<p id="brier"></p><p class="bottom note">We left out one entire shootout each time and estimated rates from the other 34. The Brier score averages squared errors across the 320 held-out kicks. Lower is better. This exercise assumes the eventual shot direction is known. We did not predict which team would win.</p></article>
+</section>
+<section id="sim" role="tabpanel" hidden>
+<div class="intro"><div class="eyebrow">Binomial model &nbsp; / &nbsp; Monte Carlo</div><h1>How many of five kicks go in?</h1><p>Try 10,000 individual kicks and 10,000 sets of five. Compare the simulation with the exact probabilities.</p></div>
+<div class="row toolbar"><div class="segments" id="sdir"><button data-d="all" aria-pressed="true">All kicks</button><button data-d="L" aria-pressed="false">Left</button><button data-d="C" aria-pressed="false">Center</button><button data-d="R" aria-pressed="false">Right</button></div><button class="primary" id="rerun">Run 10,000 again</button></div>
+<div class="grid"><article class="card pad"><h2>Goals in five attempts</h2>
+<p class="note"><i class="dot saved"></i>Binomial probability &nbsp; &nbsp; <i class="dot goal"></i>Simulation</p>
+<div class="bars" id="bars"></div><p class="note">Each label gives the simulated share. The scale runs from 0% to 50%. See the table below for exact values.</p></article>
+<article class="card pad" aria-live="polite"><div class="eyebrow" id="trial"></div><div id="simRate" class="rate"></div><p id="simCount"></p>
+<h3>Chance of scoring at least four</h3><div class="result" id="four"></div><p id="simFour"></p>
+<h3>Model assumptions</h3><p class="note" id="assume"></p><button class="reset bottom" id="restore">Restore Python run</button></article></div>
+<article class="card pad bottom"><h2>Exact probabilities and simulated counts</h2><div class="scroll"><table><thead><tr><th>Goals</th><th>Binomial</th><th>Sets out of 10,000</th><th>Simulated</th></tr></thead><tbody id="simTable"></tbody></table></div></article>
+</section>
+<footer><div>Group 14 &nbsp; / &nbsp; MATH 105 Statistics &amp; Probability &nbsp; / &nbsp; Zewail City</div>
+<details><summary>Data sources and corrections</summary><p>Original coding by <a target="_blank" rel="noopener" href="https://www.kaggle.com/datasets/pablollanderos33/world-cup-penalty-shootouts">Pablo López Landeros</a>. <a href="https://github.com/LuigiBizarro/world-cup-penalty-shootouts-82-22" target="_blank" rel="noopener">Luigi Bizarro’s 2022 update</a> contains 354 rows including 34 unused slots. We normalized two lowercase keeper codes and corrected England’s third kick in 1990 to a goal after checking <a href="https://github.com/jfjelstul/worldcup" target="_blank" rel="noopener">Fjelstul’s World Cup Database</a> and <a href="https://www.upi.com/Archives/1990/07/04/West-Germany-advances-to-World-Cup-final/1822647064000/" target="_blank" rel="noopener">UPI’s match report</a>. Direction codes come from the original observers. Off-target attempts count as non-goals. The animation illustrates sampled outcomes.</p></details>
+</footer></main>
+<script>
+'use strict';
+const data=__STUDY_DATA__;
+const $=id=>document.getElementById(id), put=(id,value)=>$(id).textContent=value;
+const dirs=['L','C','R'], names={L:'Left',C:'Center',R:'Right',all:'All kicks'};
+const pct=(x,n=1)=>(100*x).toFixed(n)+'%', ratio=g=>g.goals+' / '+g.n;
+const row=items=>'<tr>'+items.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+const range=g=>pct(g.lo)+' – '+pct(g.hi);
+const tabs=[...document.querySelectorAll('nav button')];
+function openView(id){
+ tabs.forEach(b=>{let active=b.getAttribute('aria-controls')===id;b.setAttribute('aria-selected',active);b.tabIndex=active?0:-1;$(b.getAttribute('aria-controls')).hidden=!active});
+ window.scrollTo(0,0);
+}
+tabs.forEach((b,i)=>{b.onclick=()=>openView(b.getAttribute('aria-controls')); b.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){let next=tabs[(i+(e.key==='ArrowRight'?1:2))%3];next.focus();next.click()}}});
+document.querySelector('[data-open]').onclick=()=>{tabs[1].click();tabs[1].focus()};
+openView('lab');
+const {overall,groups,test,match,brier,combos}=data;
+put('sample',overall.goals+' goals in '+overall.n+' attempts across '+data.games+' men’s World Cup shootouts, 1982–2022. Misses and saves both count as non-goals.');
+put('takeaway','Right had the highest observed rate ('+pct(groups.R.rate)+'). The direction test gave p = '+test.p.toFixed(3)+', so the data do not establish a scoring advantage at the 5% level.');
+$('groupTable').innerHTML=[...dirs,'all'].map(d=>{let g=groups[d]||overall;return row([names[d],g.goals,g.n-g.goals,pct(g.rate),range(g)])}).join('');
+put('expected','Under the null hypothesis, all three groups share the overall rate of '+pct(overall.rate)+'. Expected goals in each group are '+test.expected.map((a,i)=>names[dirs[i]]+' '+a[0].toFixed(2)).join(', ')+'.');
+put('test','χ²(2) = '+test.chi.toFixed(3)+'     /     p = '+test.p.toFixed(3)+'     /     Cramér’s V = '+test.v.toFixed(3));
+put('conclusion','At α = 0.05 we fail to reject independence. The observed differences could reflect sampling variation. The test cannot prove that all directions are equally effective.');
+put('robust','Expected count = row total × column total / 320. Sum (observed − expected)² / expected across all six cells. The smallest expected count is 19.6. Using the original uncorrected outcome gives p = '+test.uncorrected_p.toFixed(3)+'. A check with 10,000 within-shootout permutations gives p ≈ '+test.permutation_p.toFixed(3)+'.');
+$('map').innerHTML=data.zones.map((g,i)=>'<div title="Zone '+(i+1)+' | 95% CI '+range(g)+'" style="background:hsl('+(196-g.rate*45)+' 63% '+(12+((g.rate-.55)*55))+'%)">'+pct(g.rate)+'<small>'+ratio(g)+'</small></div>').join('');
+$('matrix').innerHTML=dirs.map(d=>row([names[d],...dirs.map(h=>{let g=combos[d+h];return '<span class="'+(d===h?'accent':'')+'">'+pct(g.rate)+'</span><br><small>'+ratio(g)+'</small>'})])).join('');
+put('matched','When directions matched, players scored '+ratio(match.same)+' ('+pct(match.same.rate)+'). Otherwise, they scored '+ratio(match.different)+' ('+pct(match.different.rate)+'). These are observed associations.');
+let fails=overall.n-overall.goals, both=match.same.n-match.same.goals;
+put('posterior',both+' / '+fails+' = '+pct(data.bayes));
+put('formula','P(match | no goal) = P(no goal | match) × P(match) / P(no goal) = ('+both+'/148) × (148/320) / ('+fails+'/320).');
+put('brier','The overall rate had a Brier score of '+brier.baseline.toFixed(4)+'. Using a separate rate for each direction gave '+brier.direction.toFixed(4)+'. Direction alone did not improve the score.');
+let simDir='all';
+function simulate(fresh=false){
+ const g=groups[simDir]||overall, s=data.simulation[simDir], n=data.runs;
+ let counts=s.counts.slice(), hits=s.goals;
+ if(fresh){
+  counts.fill(0);hits=0;
+  for(let i=0;i<n;i++){hits+=Number(Math.random()<g.rate);let x=0;for(let j=0;j<5;j++)x+=Number(Math.random()<g.rate);counts[x]++}
+ }
+ put('trial',names[simDir]+' / '+(fresh?'Live browser run':'Python seed '+s.seed));
+ put('simRate',pct(hits/n,2));put('simCount',hits.toLocaleString('en-US')+' goals in 10,000 individual attempts. Input p = '+pct(g.rate,2)+'.');
+ put('four',pct(s.four_plus,2));put('simFour','Simulated share: '+pct((counts[4]+counts[5])/n,2));
+ put('assume','Five independent kicks, each with the same probability. Expected goals = 5p = '+s.expected.toFixed(2)+'. Real shootouts may stop early or go to sudden death.');
+ $('bars').innerHTML=counts.map((c,i)=>'<div class="bar"><span>'+i+(i===1?' goal':' goals')+'</span><div><i class="saved" style="width:'+pct(s.pmf[i]*2,3)+'"></i><i class="goal" style="width:'+pct(c/n*2,3)+'"></i></div><em>'+pct(c/n,2)+'</em></div>').join('');
+ $('simTable').innerHTML=counts.map((c,i)=>row([i,pct(s.pmf[i],3),c.toLocaleString('en-US'),pct(c/n,2)])).join('');
+}
+$('rerun').onclick=()=>simulate(true);$('restore').onclick=()=>simulate();
+$('sdir').querySelectorAll('button').forEach(b=>b.onclick=()=>{simDir=b.dataset.d;$('sdir').querySelectorAll('button').forEach(v=>v.setAttribute('aria-pressed',v===b));simulate()});simulate();
+
+// The live shot samples a keeper and an outcome from historical counts.
+// The animation illustrates the outcome, not tracked ball coordinates.
+let dir='L', taken=0, scored=0, busy=false;
+const buttons=[...$('zones').querySelectorAll('button')];
+function selected(){
+ const h=$('keeper').value, g=h==='A'?groups[dir]:combos[dir+h];
+ put('mode',names[dir]+' shot / '+(h==='A'?'All keepers':'Keeper '+names[h]));
+ put('rate',pct(g.rate));put('count',g.goals+' goals from '+g.n+' kicks');
+ put('ci','95% CI   '+range(g));$('pin').style.left=pct(g.rate,3);$('interval').style.left=pct(g.lo,3);$('interval').style.width=pct(g.hi-g.lo,3);
+ const items=[['goal','Goals',g.goals],['saved','Saves',g.saves],['missed','Off target',g.off]];
+ $('split').innerHTML='<div class="breakdown">'+items.map(([c,label,n])=>'<div class="'+c+'" style="width:'+pct(n/g.n,4)+'"></div>').join('')+'</div>'+
+ items.map(([c,label,n])=>'<div class="row splitline"><span><i class="dot '+c+'"></i>'+label+'</span><span>'+n+' &nbsp; '+pct(n/g.n)+'</span></div>').join('')+(g.n<20?'<p class="warn note bottom">Small sample. Treat this estimate with caution.</p>':'');
+ buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===dir));
+ put('kicknote',h==='A'?'Historical mix samples the keeper’s movement for your selected direction.':'This scenario fixes the keeper’s movement. The rate is conditional on both choices.');
+ put('outcome','');draw(0);
+}
+buttons.forEach(b=>b.onclick=()=>{if(!busy){dir=b.dataset.d;selected()}});
+$('keeper').onchange=selected;
+function score(){put('score',scored+(scored===1?' goal':' goals')+' in '+taken+(taken===1?' kick':' kicks'))}
+$('reset').onclick=()=>{if(!busy){taken=scored=0;score();selected()}};
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const back=document.createElement('canvas');back.width=1440;back.height=777;
+function line(c,x,y,u,v,color,w){c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()}
+function oval(c,x,y,rx,ry,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill()}
+function stadium(){
+ let c=back.getContext('2d'),seed=2026;
+ const rand=()=>((seed=(seed*16807)%2147483647)/2147483647);
+ let sky=c.createLinearGradient(0,0,0,530);sky.addColorStop(0,'#06101f');sky.addColorStop(.7,'#203949');sky.addColorStop(1,'#0b2128');c.fillStyle=sky;c.fillRect(0,0,1440,777);
+ for(let i=0;i<10000;i++){let x=rand()*1440,y=84+rand()*388;oval(c,x,y,rand()*3+1,rand()*3+1,'rgba('+(rand()>.8?'250,233,174':'136,191,232')+','+rand()*.32+')')}
+ for(let y of [128,290,422])line(c,0,y,1440,y,'#0b1926',18);
+ for(let x of [45,1340]){
+  let glow=c.createRadialGradient(x,55,2,x,55,320);glow.addColorStop(0,'#e1faffaa');glow.addColorStop(1,'#4db3ed00');c.fillStyle=glow;c.fillRect(x-325,0,650,410);
+  for(let i=0;i<8;i++)for(let j=0;j<3;j++)oval(c,x-49+i*17,37+j*14,6,4,'#f5ffff')
+ }
+ let grass=c.createLinearGradient(0,453,0,777);grass.addColorStop(0,'#347b59');grass.addColorStop(1,'#0b3f35');c.fillStyle=grass;c.fillRect(0,453,1440,324);
+ for(let i=0;i<9;i++){let y=453+i*i*4;c.fillStyle=i%2?'#10403826':'#91df8821';c.fillRect(0,y,1440,8*i+4)}
+ for(let i=0;i<21000;i++){let x=rand()*1440,y=455+rand()*322;line(c,x,y,x+1,y+rand()*4,'rgba(207,242,164,'+rand()*.17+')',1.5)}
+ line(c,0,537,1440,537,'#d4f6eaac',5);line(c,0,663,1440,663,'#d4f6ea99',4);
+ c.fillStyle='#06162475';c.fillRect(173,171,1094,365);
+ for(let x=173;x<1270;x+=25)line(c,x,171,x,536,'#b1dcdf55',1.7);
+ for(let y=171;y<539;y+=23)line(c,174,y,1267,y,'#b1dcdf55',1.7);
+ for(let w of [17,10]){let color=w===17?'#a1bdc7':'#f0ffff';line(c,166,165,166,540,color,w);line(c,1274,165,1274,540,color,w);line(c,158,165,1282,165,color,w)}
+ oval(c,720,735,54,9,'#d7ebd4');
+}
+function keeper(x,y,tilt,reaching){
+ const c=ctx;c.save();c.translate(x,y);c.rotate(tilt);c.lineCap='round';
+ const shirt='#b2ef49',dark='#101f30',skin='#b9784d';
+ for(let f of [-1,1]){
+  const knee=37*f, foot=(reaching?66:59)*f;
+  line(c,16*f,5,knee,43,dark,29);line(c,knee,43,foot,97,'#8ab934',19);line(c,foot-3*f,100,foot+15*f,102,dark,14);
+ }
+ line(c,0,3,0,-58,shirt,57);line(c,-22,-61,22,-61,shirt,24);
+ line(c,-25,-4,25,-4,dark,12);
+ for(let f of [-1,1]){
+  let ex=(reaching?34:57)*f,ey=reaching?-103:-35;
+  let gx=(reaching?22:81)*f,gy=reaching?-144:-53;
+  line(c,26*f,-60,ex,ey,shirt,20);line(c,ex,ey,gx,gy,shirt,16);
+  line(c,gx,gy,gx+4*f,gy-10,'#f1f9ff',20);
+ }
+ line(c,0,-60,0,-83,skin,14);oval(c,0,-92,17,21,skin);oval(c,0,-104,18,11,'#281f21');
+ line(c,-8,-91,-5,-91,dark,2.5);line(c,5,-91,8,-91,dark,2.5);
+ c.fillStyle=dark;c.font='bold 23px Arial';c.textAlign='center';c.fillText('1',0,-25);c.restore()
+}
+function ball(x,y,r,a){
+ const c=ctx;c.save();c.translate(x,y);c.rotate(a);
+ let light=c.createRadialGradient(-r*.35,-r*.35,1,0,0,r);light.addColorStop(0,'white');light.addColorStop(.74,'#d5e4f4');light.addColorStop(1,'#8a9cac');
+ oval(c,0,0,r,r,light);c.clip();c.fillStyle='#162031';
+ for(let i=0;i<5;i++){c.rotate(Math.PI*2/5);line(c,0,0,0,r,'#627789',r*.028);oval(c,0,r,r*.31,r*.26,'#142437')}
+ c.beginPath();for(let i=0;i<5;i++)c.lineTo(r*.39*Math.cos(i*2*Math.PI/5+.31),r*.39*Math.sin(i*2*Math.PI/5+.31));c.closePath();c.fill();c.restore();
+}
+function draw(t,h='C',status=''){
+ const side=dirs.indexOf(dir)-1, move=dirs.indexOf(h)-1;
+ ctx.drawImage(back,0,0);
+ let k=Math.min(1,t*1.09), reach=k>.30;
+ let kx=720+move*k*286,ky=427-(move?12:30)*k-57*Math.sin(k*Math.PI),angle=move*k*1.29;
+ oval(ctx,kx,534,80+Math.abs(move)*k*51,10,'#04171e70');keeper(kx,ky,angle,reach);
+ let x=720+side*431,y=300;
+ if(status==='Saved'){x=720+side*(side&&move?427:99);y=move?376:258;if(side===0&&move)x=720+move*167}
+ if(status==='Off target'){x=720+side*640;y=side?255:75}
+ if(status==='Goal'&&side===move)y=224;
+ const b=Math.min(1,t*1.10),z=1-Math.pow(1-b,1.4);
+ if(!t)oval(ctx,720,730,48,10,'#08101999');
+ ball(720+(x-720)*z,692+(y-692)*z-84*Math.sin(Math.PI*z),43-z*25,8*z);
+}
+function takeKick(){
+ if(busy)return;busy=true;put('outcome','');
+ let h=$('keeper').value;
+ if(h==='A'){
+  let draw=Math.random()*groups[dir].n;
+  h=dirs.find(d=>(draw-=combos[dir+d].n)<0)||'R';
+ }
+ const g=combos[dir+h], n=Math.random()*g.n, status=n<g.goals?'Goal':n<g.goals+g.saves?'Saved':'Off target';
+ let controls=[...buttons,$('shoot'),$('reset'),$('keeper')];controls.forEach(b=>b.disabled=true);
+ $('field').classList.add('flying');
+ const start=performance.now(), slow=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function frame(now){
+  let t=slow?Math.min(1,(now-start)/710):1;draw(t,h,status);
+  if(t<1){requestAnimationFrame(frame);return}
+  taken++;scored+=Number(status==='Goal');score();
+  $('outcome').style.color=status==='Goal'?'var(--lime)':'var(--red)';
+  put('outcome',status+'  /  Keeper '+names[h].toLowerCase());
+  setTimeout(()=>{busy=false;controls.forEach(b=>b.disabled=false);$('field').classList.remove('flying');draw(0)},slow?540:0);
+ }
+ requestAnimationFrame(frame);
+}
+$('shoot').onclick=takeKick;
+stadium();selected();
+</script>
+</body></html>
