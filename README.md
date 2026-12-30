@@ -1,8 +1,12 @@
 # PenaltyLab
 
-MATH 105 team project · Python, statistics, and an interactive browser demo
+Ahmed Amr · MATH 105 team project · Python, statistics, and an interactive browser demo
 
 PenaltyLab studies whether penalty outcomes differed by shot direction in men's World Cup shootouts from 1982 to 2022. It compares Wilson intervals and a chi-square test with a within-match permutation check. The browser demo also compares a binomial model with 10,000 simulated sets of five kicks.
+
+## My part in the presentation
+
+I explained how we evaluated the two predictors by holding out one complete shootout at a time, then comparing their probability forecasts with the Brier score. This kept kicks from the same match together during evaluation.
 
 ## See the study
 
